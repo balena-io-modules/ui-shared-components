@@ -37,14 +37,16 @@ export const NoRecordsFoundView = <T extends RJSTBaseResource<T>>({
 				gap: 3,
 			}}
 		>
-			<Typography variant="titleLg" sx={{ fontWeight: 'bold' }}>
+			<Typography variant="titleLg">
 				{noDataInfo?.title ??
 					t('no_data.no_resource_data_title', {
 						resource: t(`resource.${model.resource}_other`).toLowerCase(),
 					})}
 			</Typography>
 			{noDataInfo?.subtitle && (
-				<Typography variant="title">{noDataInfo?.subtitle}</Typography>
+				<Typography variant="title" sx={{ fontWeight: 'normal' }}>
+					{noDataInfo?.subtitle}
+				</Typography>
 			)}
 			{noDataInfo?.info && (
 				<Callout severity="info" variant="subtle" sx={{ my: 3 }}>
