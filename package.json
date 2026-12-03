@@ -11,7 +11,7 @@
   ],
   "dependencies": {
     "@amplitude/experiment-js-client": "^1.17.1",
-    "@balena/design-tokens": "^1.0.0",
+    "@balena/design-tokens": "2.0.0-build-rebrand-update-fd3892d875bbd38b5c7b45a5170f80ab399e42a8-1",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
