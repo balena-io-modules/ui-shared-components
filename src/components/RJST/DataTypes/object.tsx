@@ -1,6 +1,6 @@
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
 import type { CreateFilter, KeysOfUnion } from './utils';
-import { getDataTypeSchema, regexEscape } from './utils';
+import { getDataTypeSchema, isObjectConst, regexEscape } from './utils';
 import type { FormData } from '../components/Filters/SchemaSieve';
 import {
 	FULL_TEXT_SLUG,
@@ -175,6 +175,14 @@ export const createFilter: CreateFilter<OperatorSlug> = (
 	const internalValue = isKeyValue
 		? getValueForOperation(operator, schema, value)
 		: value;
+	// Nested objects inside the value could carry operators.
+	if (
+		typeof internalValue === 'object' &&
+		internalValue != null &&
+		Object.values(internalValue).some(isObjectConst)
+	) {
+		return {};
+	}
 	const propertyTitle = getTitleForOperation(operator, schema, internalValue);
 
 	const isFilter = (v: any) => ({ const: v });

@@ -2,7 +2,7 @@ import type { TableSortOptions } from '../components/Table/utils';
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
 import type { RJSTContext } from '../schemaOps';
 import { isJSONSchema } from '../schemaOps';
-import { regexUnescape } from '../DataTypes/utils';
+import { isObjectConst, regexUnescape } from '../DataTypes/utils';
 import type { JSONSchemaDefinition } from '../../../typings/shared';
 
 export type PineFilterObject = Record<string, any>;
@@ -42,6 +42,12 @@ const comparisonOperatorMap = {
 // TODO: When ref-scheme or foreign-scheme are used, then we should treat the filter creation as if was a plain direct property and the filter modal should show the appropriate input based on the referenced leaf property schema.
 // eg: if the leaf prop is a number, the modal should show =, >, <.$count
 
+const assertNoObjectValue = (v: unknown) => {
+	if (isObjectConst(v)) {
+		throw new Error('Object values are not supported in filters');
+	}
+};
+
 const handlePrimitiveFilter = (
 	parentKeys: string[],
 	value: JSONSchema & {
@@ -53,16 +59,19 @@ const handlePrimitiveFilter = (
 		formatExclusiveMinimum?: string;
 	},
 ): PineFilterObject => {
+	assertNoObjectValue(value.const);
 	if (value.const !== undefined) {
 		return wrapValue(parentKeys, value.const);
 	}
 	if (value.enum !== undefined) {
+		value.enum.forEach(assertNoObjectValue);
 		return wrapValue(parentKeys, { $in: value.enum });
 	}
 	const regexp =
 		value.regexp ??
 		(value.pattern != null ? { pattern: value.pattern } : undefined);
 	if (regexp != null) {
+		assertNoObjectValue(regexp.pattern);
 		if (regexp.pattern == null) {
 			throw new Error(
 				`Regex object defined but the pattern property was empty`,
@@ -110,6 +119,7 @@ const handlePrimitiveFilter = (
 	for (const [$op, jsonSchemaProps] of Object.entries(comparisonOperatorMap)) {
 		for (const jsonSchemaProp of jsonSchemaProps) {
 			if (value[jsonSchemaProp] != null) {
+				assertNoObjectValue(value[jsonSchemaProp]);
 				filters.push(wrapValue(parentKeys, { [$op]: value[jsonSchemaProp] }));
 			}
 		}
@@ -237,6 +247,7 @@ export const convertToPineClientFilter = (
 
 	// Tiny optimization
 	if (typeof filter.not !== 'boolean' && filter.not?.const != null) {
+		assertNoObjectValue(filter.not.const);
 		return wrapValue(parentKeys, { $ne: filter.not.const });
 	}
 	if (filter.not != null && typeof filter.not !== 'boolean') {

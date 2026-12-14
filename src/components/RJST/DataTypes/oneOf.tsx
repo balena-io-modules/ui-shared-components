@@ -1,7 +1,7 @@
 import { isJSONSchema } from '../schemaOps';
 import { FULL_TEXT_SLUG } from '../components/Filters/SchemaSieve';
 import type { CreateFilter } from './utils';
-import { getDataTypeSchema } from './utils';
+import { getDataTypeSchema, isObjectConst } from './utils';
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
 export const operators = () => ({
 	is: 'is',
@@ -39,6 +39,10 @@ export const createFilter: CreateFilter<OperatorSlug> = (
 			},
 			required: [field],
 		};
+	}
+
+	if (isObjectConst(value)) {
+		return {};
 	}
 
 	if (operator === 'is') {

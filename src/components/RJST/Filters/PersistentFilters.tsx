@@ -1,5 +1,6 @@
 import * as React from 'react';
 import qs from 'qs';
+import { isEqual } from 'es-toolkit';
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
 import type { FiltersProps } from '../components/Filters';
 import { Filters } from '../components/Filters';
@@ -11,6 +12,7 @@ import {
 	parseFilterDescription,
 } from '../components/Filters/SchemaSieve';
 import { isJSONSchema } from '../schemaOps';
+import { isNotNullObj } from '../DataTypes/utils';
 import { useAnalyticsContext } from '../../../contexts/AnalyticsContext';
 import type { NavigateFunction } from 'react-router-dom';
 
@@ -83,6 +85,59 @@ export function listFilterQuery(filters: JSONSchema[], stringify = true) {
 		: queryStringFilters;
 }
 
+const isScalar = (v: unknown) =>
+	v == null ||
+	typeof v === 'string' ||
+	typeof v === 'number' ||
+	typeof v === 'boolean';
+
+// Values must be scalars or arrays of scalars. Object-typed fields may also
+// get a flat object with plain-identifier keys and scalar values, and enum
+// fields may get the "not null" value.
+const isSafeValue = (
+	v: unknown,
+	allowFlatObject: boolean,
+	allowNotNull: boolean,
+): boolean => {
+	if (isScalar(v) || (allowNotNull && isNotNullObj(v))) {
+		return true;
+	}
+	if (Array.isArray(v)) {
+		return v.every(isScalar);
+	}
+	return (
+		allowFlatObject &&
+		typeof v === 'object' &&
+		Object.entries(v).every(
+			([key, val]) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) && isScalar(val),
+		)
+	);
+};
+
+const isEnumField = (propertySchema: unknown) =>
+	propertySchema != null &&
+	typeof propertySchema === 'object' &&
+	Array.isArray((propertySchema as JSONSchema).enum);
+
+// A null in the URL (`v` or `v[not][const]`) is read back as an empty string.
+const restoreNull = (v: unknown, propertySchema: unknown) =>
+	isEnumField(propertySchema) &&
+	(propertySchema as JSONSchema).enum?.includes(null)
+		? v === ''
+			? null
+			: isEqual(v, { not: { const: '' } })
+				? { not: { const: null } }
+				: v
+		: v;
+
+const isObjectField = (propertySchema: unknown) => {
+	if (propertySchema == null || typeof propertySchema !== 'object') {
+		return false;
+	}
+	const type = (propertySchema as JSONSchema).type;
+	return Array.isArray(type) ? type.includes('object') : type === 'object';
+};
+
 export const loadRulesFromUrl = (
 	searchLocation: string,
 	schema: JSONSchema,
@@ -113,46 +168,52 @@ export const loadRulesFromUrl = (
 				if (!Array.isArray(r)) {
 					r = [r];
 				}
-				const signatures = r.map(({ n, o, v }: ListQueryStringFilterObject) => {
-					// The 'qs' library doesn't automatically parse values into their respective types (e.g., numbers, booleans).
-					// It treats everything as a string by default, as explained in the documentation:
-					// https://github.com/ljharb/qs#parsing-primitivescalar-values-numbers-booleans-null-etc
-					// To handle this, we use a transformer to avoid scattering parsing logic across multiple filters.
-					let value: any = v;
-					const num = Number(v);
-					// Only try to transform the value from a string if the operator is not full text search and the field cannot be a string
-					if (
-						o !== FULL_TEXT_SLUG &&
-						typeof properties[n] === 'object' &&
-						'type' in properties[n] &&
-						(Array.isArray(properties[n].type)
-							? !properties[n].type.includes('string')
-							: properties[n].type !== 'string')
-					) {
-						if (!isNaN(num)) {
-							value = num;
-						} else {
-							switch (v) {
-								case 'true':
-									value = true;
-									break;
-								case 'false':
-									value = false;
-									break;
-								case 'null':
-									value = null;
-									break;
-								case 'undefined':
-									value = undefined;
+				const signatures = r.map(
+					({ n, o, v: rawValue }: ListQueryStringFilterObject) => {
+						const v = restoreNull(
+							rawValue,
+							properties[n],
+						) as ListQueryStringFilterObject['v'];
+						// The 'qs' library doesn't automatically parse values into their respective types (e.g., numbers, booleans).
+						// It treats everything as a string by default, as explained in the documentation:
+						// https://github.com/ljharb/qs#parsing-primitivescalar-values-numbers-booleans-null-etc
+						// To handle this, we use a transformer to avoid scattering parsing logic across multiple filters.
+						let value: any = v;
+						const num = Number(v);
+						// Only try to transform the value from a string if the operator is not full text search and the field cannot be a string
+						if (
+							o !== FULL_TEXT_SLUG &&
+							typeof properties[n] === 'object' &&
+							'type' in properties[n] &&
+							(Array.isArray(properties[n].type)
+								? !properties[n].type.includes('string')
+								: properties[n].type !== 'string')
+						) {
+							if (!isNaN(num)) {
+								value = num;
+							} else {
+								switch (v) {
+									case 'true':
+										value = true;
+										break;
+									case 'false':
+										value = false;
+										break;
+									case 'null':
+										value = null;
+										break;
+									case 'undefined':
+										value = undefined;
+								}
 							}
 						}
-					}
-					return {
-						field: n,
-						operator: o,
-						value,
-					};
-				});
+						return {
+							field: n,
+							operator: o,
+							value,
+						};
+					},
+				);
 
 				const isSignaturesInvalid = signatures.some((s) => {
 					const fieldExist =
@@ -164,9 +225,25 @@ export const loadRulesFromUrl = (
 						s.operator?.split(' ').length === 1;
 					return !fieldExist || !operatorIsValid;
 				});
+				// Reject structured values, they could inject OData operators.
+				const unsafeRule = r.find(
+					({ n, v }) =>
+						!isSafeValue(
+							restoreNull(v, properties[n]),
+							isObjectField(properties[n]),
+							isEnumField(properties[n]),
+						),
+				);
+				const hasUnsafeValue = unsafeRule != null;
+				if (hasUnsafeValue) {
+					console.warn(
+						'Rejected URL filter with unsupported value',
+						unsafeRule,
+					);
+				}
 
 				// In case of invalid signatures, remove search params to avoid Errors.
-				if (isSignaturesInvalid) {
+				if (isSignaturesInvalid || hasUnsafeValue) {
 					navigate?.({ search: '' }, { replace: true });
 					hasInvalidSignatures = true;
 					return;

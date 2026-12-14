@@ -416,3 +416,33 @@ describe('JSONSchema to Pine client converter', () => {
 		});
 	});
 });
+
+describe('object const values', () => {
+	it('should not emit an object const in $filter', () => {
+		const filter: JSONSchema = {
+			type: 'object',
+			properties: { name: { const: { $raw: "x') or (1 eq 1" } } },
+			required: ['name'],
+		};
+		expect(() => convertToPineClientFilter([], filter)).toThrow();
+		expect(() =>
+			convertToPineClientFilter([], {
+				type: 'object',
+				properties: { name: { not: { const: { $raw: 'x' } } } },
+			}),
+		).toThrow();
+	});
+
+	it('should not emit object values in enum, comparison or pattern filters', () => {
+		const obj = { $raw: 'x' };
+		const filters: JSONSchema[] = [
+			{ type: 'object', properties: { name: { enum: ['a', obj] } } },
+			{ type: 'object', properties: { count: { exclusiveMinimum: obj } } },
+			{ type: 'object', properties: { name: { regexp: { pattern: obj } } } },
+			{ type: 'object', properties: { name: { pattern: obj } } },
+		] as any;
+		for (const filter of filters) {
+			expect(() => convertToPineClientFilter([], filter)).toThrow();
+		}
+	});
+});

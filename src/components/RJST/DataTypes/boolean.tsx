@@ -1,5 +1,5 @@
 import type { CreateFilter } from './utils';
-import { getDataTypeSchema } from './utils';
+import { getDataTypeSchema, isObjectConst } from './utils';
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
 
 export const operators = () => ({
@@ -16,6 +16,9 @@ export const createFilter: CreateFilter<OperatorSlug> = (
 	const val =
 		typeof value === 'string' ? value.toLowerCase() === 'true' : value;
 
+	if (isObjectConst(val)) {
+		return {};
+	}
 	if (operator === 'is') {
 		return {
 			type: 'object',

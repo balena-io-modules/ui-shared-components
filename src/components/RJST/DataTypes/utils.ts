@@ -1,6 +1,6 @@
 import type { Schema } from 'ajv';
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
-import { memoize } from 'es-toolkit';
+import { isEqual, memoize } from 'es-toolkit';
 
 const matchOperatorsRe = /[|\\{}()[\]^$+*?]/g;
 const unescapeRegexRe = /\\([|\\{}()[\]^$+*?])/g;
@@ -10,6 +10,14 @@ export const regexEscape = (str: string) =>
 
 export const regexUnescape = (str: string) =>
 	str.replace(unescapeRegexRe, '$1');
+
+// A filter const must never be an object: it would reach $filter as an expression.
+export const isObjectConst = (value: unknown) =>
+	value != null && typeof value === 'object';
+
+// The "not null" enum value, the only structured value a filter may carry.
+export const isNotNullObj = (value: unknown): boolean =>
+	isEqual(value, { not: { const: null } });
 
 export type KeysOfUnion<T> = T extends any ? keyof T : never;
 
