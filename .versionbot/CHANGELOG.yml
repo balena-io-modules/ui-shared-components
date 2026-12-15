@@ -1,4 +1,15 @@
 - commits:
+    - subject: "RJST: Reject structured values in URL filter"
+      hash: e1502fe5d323f7373fe13e5082908f717eb37ff2
+      body: ""
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Andrea Rosci
+  version: 16.1.1
+  title: ""
+  date: 2026-12-15T17:19:35.756Z
+- commits:
     - subject: Update design tokens and theme
       hash: dc035c566e6a27686b46e866add7f63bd6784193
       body: ""

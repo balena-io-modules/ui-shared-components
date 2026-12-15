@@ -1,6 +1,6 @@
 {
   "name": "@balena/ui-shared-components",
-  "version": "16.1.0",
+  "version": "16.1.1",
   "main": "./dist/index.js",
   "sideEffects": false,
   "files": [
@@ -130,7 +130,7 @@
   },
   "homepage": "https://github.com/balena-io-modules/ui-shared-components#readme",
   "versionist": {
-    "publishedAt": "2026-12-07T11:53:12.364Z"
+    "publishedAt": "2026-12-15T17:19:35.942Z"
   },
   "overrides": {
     "storybook": "$storybook",
