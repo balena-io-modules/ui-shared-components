@@ -1,7 +1,11 @@
-import { isEqual } from 'es-toolkit';
 import { FULL_TEXT_SLUG } from '../components/Filters/SchemaSieve';
 import type { CreateFilter } from './utils';
-import { getDataTypeSchema, regexEscape } from './utils';
+import {
+	getDataTypeSchema,
+	isNotNullObj,
+	isObjectConst,
+	regexEscape,
+} from './utils';
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
 
 export const operators = () => ({
@@ -11,9 +15,6 @@ export const operators = () => ({
 
 export type OperatorSlug =
 	keyof ReturnType<typeof operators> | typeof FULL_TEXT_SLUG;
-
-const notNullObj = { not: { const: null } };
-const isNotNullObj = (value: unknown): boolean => isEqual(value, notNullObj);
 
 const getFilter = (index: number, enums: JSONSchema['enum']) => {
 	if (!enums) {
@@ -99,6 +100,10 @@ export const createFilter: CreateFilter<OperatorSlug> = (
 			},
 			required: [field],
 		};
+	}
+
+	if (isObjectConst(value) && !isNotNullObj(value)) {
+		return {};
 	}
 
 	if (operator === 'is') {

@@ -244,7 +244,17 @@ export const parseFilterDescription = (
 		return;
 	}
 	try {
-		return JSON.parse(filter.description);
+		const description = JSON.parse(filter.description);
+		// Descriptions saved by older versions do not include the field name.
+		if (
+			description != null &&
+			typeof description === 'object' &&
+			description.field == null &&
+			filter.properties != null
+		) {
+			description.field = Object.keys(filter.properties)[0];
+		}
+		return description;
 	} catch {
 		return;
 	}
