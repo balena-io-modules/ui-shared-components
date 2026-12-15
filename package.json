@@ -65,6 +65,7 @@
     "@storybook/react-webpack5": "10.5.8",
     "@types/color": "4.2.0",
     "@types/color-hash": "2.0.0",
+    "@types/cookiebot-sdk": "2.43.5",
     "@types/jest": "30.0.0",
     "@types/node": "26.6.6",
     "@types/qs": "6.9.18",

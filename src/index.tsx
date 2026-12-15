@@ -195,4 +195,13 @@ export * as ReactQuery from '@tanstack/react-query';
 export { default as dayjs } from 'dayjs';
 export * as XDatePickers from '@mui/x-date-pickers';
 export { getHasGuidesAndSurveysEnabled } from './utils/amplitude';
+export type { LoadCookiebotOptions } from './utils/cookiebot';
+export {
+	loadCookiebot,
+	isCookiebotEnabled,
+	hasStatisticsConsent,
+	waitForConsentReady,
+	onStatisticsConsentChange,
+	renewCookieConsent,
+} from './utils/cookiebot';
 import './typings/window-augmentation';
