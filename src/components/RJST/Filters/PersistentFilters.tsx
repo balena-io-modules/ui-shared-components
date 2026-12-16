@@ -14,7 +14,7 @@ import {
 import { isJSONSchema } from '../schemaOps';
 import { isNotNullObj } from '../DataTypes/utils';
 import { useAnalyticsContext } from '../../../contexts/AnalyticsContext';
-import type { NavigateFunction } from 'react-router-dom';
+import type { NavigateFunction } from 'react-router';
 
 export interface ListQueryStringFilterObject {
 	n: string;
@@ -244,7 +244,7 @@ export const loadRulesFromUrl = (
 
 				// In case of invalid signatures, remove search params to avoid Errors.
 				if (isSignaturesInvalid || hasUnsafeValue) {
-					navigate?.({ search: '' }, { replace: true });
+					void navigate?.({ search: '' }, { replace: true });
 					hasInvalidSignatures = true;
 					return;
 				}
@@ -301,7 +301,7 @@ export const PersistentFilters = ({
 				strictNullHandling: true,
 			});
 
-			navigate?.(
+			void navigate?.(
 				{
 					pathname,
 					search: filterQuery,
