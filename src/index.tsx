@@ -8,7 +8,6 @@ export type { ImgProps } from './components/Img';
 export { Img } from './components/Img';
 export type { CopyProps } from './components/Copy';
 export { Copy, copyToClipboard } from './components/Copy';
-export type { CookiesBannerProps, Cookie } from './components/CookiesBanner';
 export type { FormProps as RjsCoreFormProps } from '@rjsf/core';
 export type {
 	ArrayFieldTemplateProps,
@@ -31,7 +30,6 @@ export { PasswordWidget } from './components/Form/Widgets/PasswordWidget';
 export { SelectWidget } from './components/Form/Widgets/SelectWidget';
 export { HorizontalBarChart } from './components/HorizontalBarChart';
 export { Code } from './components/Code';
-export { CookiesBanner } from './components/CookiesBanner';
 export type { CollapsedListProps } from './components/CollapsedList';
 export { CollapsedList } from './components/CollapsedList';
 export type { CustomHelmetProps } from './components/CustomHelmet';
@@ -195,4 +193,13 @@ export * as ReactQuery from '@tanstack/react-query';
 export { default as dayjs } from 'dayjs';
 export * as XDatePickers from '@mui/x-date-pickers';
 export { getHasGuidesAndSurveysEnabled } from './utils/amplitude';
+export type { LoadCookiebotOptions } from './utils/cookiebot';
+export {
+	loadCookiebot,
+	isCookiebotEnabled,
+	hasStatisticsConsent,
+	waitForConsentReady,
+	onStatisticsConsentChange,
+	renewCookieConsent,
+} from './utils/cookiebot';
 import './typings/window-augmentation';
