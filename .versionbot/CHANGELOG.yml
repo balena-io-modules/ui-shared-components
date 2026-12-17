@@ -1,4 +1,15 @@
 - commits:
+    - subject: Update react-router-dom to v7
+      hash: ffad2d12a41d4f7cfff724828014e87e1a4084fa
+      body: ""
+      footer:
+        Change-type: major
+        change-type: major
+      author: Matthew Yarmolinsky
+  version: 17.0.0
+  title: ""
+  date: 2026-12-17T10:02:23.766Z
+- commits:
     - subject: "RJST: Reject structured values in URL filter"
       hash: e1502fe5d323f7373fe13e5082908f717eb37ff2
       body: ""
