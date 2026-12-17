@@ -67,7 +67,7 @@
     "@types/color-hash": "2.0.0",
     "@types/jest": "30.0.0",
     "@types/node": "26.6.6",
-    "@types/qs": "6.9.18",
+    "@types/qs": "6.15.1",
     "@types/react": "18.2.20",
     "@types/react-dom": "18.2.7",
     "@types/react-helmet": "6.1.6",
