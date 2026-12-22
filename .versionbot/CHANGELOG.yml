@@ -1,4 +1,15 @@
 - commits:
+    - subject: Run `npm audit fix`
+      hash: 94f5b9fc686e031303335a1cdf1ba22ef9d78d7a
+      body: ""
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Matthew Yarmolinsky
+  version: 17.0.1
+  title: ""
+  date: 2026-12-22T09:49:38.294Z
+- commits:
     - subject: Update react-router-dom to v7
       hash: ffad2d12a41d4f7cfff724828014e87e1a4084fa
       body: ""
