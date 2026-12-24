@@ -80,7 +80,7 @@
     "ts-jest": "29.4.15",
     "ts-loader": "9.5.1",
     "typescript": "6.0.3",
-    "webpack": "5.104.1"
+    "webpack": "5.114.2"
   },
   "scripts": {
     "start": "npm run storybook",
