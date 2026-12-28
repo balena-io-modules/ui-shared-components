@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import type { StrictRJSFSchema as JSONSchema } from '@rjsf/utils';
 import type { UiSchema as rjsfUiSchema } from '@rjsf/utils';
 import { get } from '../../../../utils/objects';

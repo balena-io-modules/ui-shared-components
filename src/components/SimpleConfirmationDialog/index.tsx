@@ -11,7 +11,7 @@ import { ButtonWithTracking } from '../ButtonWithTracking';
 
 export interface SimpleConfirmationDialogProps {
 	children?: React.ReactNode;
-	title: string | JSX.Element;
+	title: string | React.JSX.Element;
 	cancel?: string;
 	action: string;
 	onClose: (confirmed: boolean) => MaybePromise<void>;

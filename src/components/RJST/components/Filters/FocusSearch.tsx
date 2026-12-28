@@ -29,7 +29,7 @@ const FocusContent = styled(Box)(() => ({
 	overflowX: 'auto',
 }));
 
-const FocusItem = styled(Box)<{ hasGetBaseUrl: boolean }>(
+const FocusItem = styled('div')<{ hasGetBaseUrl: boolean }>(
 	({ hasGetBaseUrl }) => ({
 		cursor: hasGetBaseUrl ? 'pointer' : 'default',
 		'&:hover': {
@@ -141,7 +141,7 @@ export const FocusSearch = <T extends { id: number; [key: string]: any }>({
 											const url = new URL(rjstContext.getBaseUrl(entity));
 											window.open(url.toString(), '_blank');
 										} catch {
-											navigate(rjstContext.getBaseUrl(entity));
+											void navigate(rjstContext.getBaseUrl(entity));
 										}
 									}
 								}}

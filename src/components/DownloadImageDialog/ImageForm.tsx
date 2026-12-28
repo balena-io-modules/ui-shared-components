@@ -384,7 +384,6 @@ export const ImageForm = memo(function ImageFormFunction({
 							onChange={(_event, ver) => {
 								handleVersionChange(ver);
 							}}
-							placeholder="Choose a version..."
 							renderOption={(props, option) => (
 								<Box component="li" {...props}>
 									<VersionSelectItem
@@ -423,6 +422,7 @@ export const ImageForm = memo(function ImageFormFunction({
 										},
 									}}
 									label="OS version"
+									placeholder="Choose a version..."
 								/>
 							)}
 							disableClearable

@@ -162,6 +162,29 @@ export interface VirtualizedAutocompleteWithPaginationProps<
 	estimatedOptionSize?: number;
 }
 
+type VirtualizedAutocompleteBaseProps<
+	Value,
+	Multiple extends boolean | undefined = false,
+	DisableClearable extends boolean | undefined = false,
+	FreeSolo extends boolean | undefined = false,
+	ChipComponent extends React.ElementType = ChipTypeMap['defaultComponent'],
+> =
+	| (VirtualizedAutocompleteProps<
+			Value,
+			Multiple,
+			DisableClearable,
+			FreeSolo,
+			ChipComponent
+			// This is to allow destructuring of loadNext and estimatedOptionSize from props
+	  > & { loadNext?: never; estimatedOptionSize?: never })
+	| VirtualizedAutocompleteWithPaginationProps<
+			Value,
+			Multiple,
+			DisableClearable,
+			FreeSolo,
+			ChipComponent
+	  >;
+
 const VirtualizedAutocompleteBase = <
 	Value,
 	Multiple extends boolean | undefined = false,
@@ -176,31 +199,15 @@ const VirtualizedAutocompleteBase = <
 		loadNext,
 		estimatedOptionSize,
 		...props
-	}:
-		| (VirtualizedAutocompleteProps<
-				Value,
-				Multiple,
-				DisableClearable,
-				FreeSolo,
-				ChipComponent
-				// This is to allow destructuring of loadNext and estimatedOptionSize from props
-		  > & { loadNext?: never; estimatedOptionSize?: never })
-		| VirtualizedAutocompleteWithPaginationProps<
-				Value,
-				Multiple,
-				DisableClearable,
-				FreeSolo,
-				ChipComponent
-		  >,
-	ref: React.Ref<
-		typeof Autocomplete<
-			Value,
-			Multiple,
-			DisableClearable,
-			FreeSolo,
-			ChipComponent
-		>
+	}: VirtualizedAutocompleteBaseProps<
+		Value,
+		Multiple,
+		DisableClearable,
+		FreeSolo,
+		ChipComponent
 	>,
+	// Autocomplete forwards its ref to its root element
+	ref: React.Ref<HTMLDivElement>,
 ) => {
 	// TODO: consider useInfiniteQuery for this: https://tanstack.com/query/v4/docs/framework/react/reference/useInfiniteQuery
 	const [page, setPage] = React.useState(0);
@@ -310,6 +317,21 @@ const VirtualizedAutocompleteBase = <
 	);
 };
 
+// forwardRef/memo lose the generics, so restore them with a cast; React 19 components take a single props argument, with ref as a prop.
 export const VirtualizedAutocomplete = React.memo(
 	React.forwardRef(VirtualizedAutocompleteBase),
-) as typeof VirtualizedAutocompleteBase;
+) as <
+	Value,
+	Multiple extends boolean | undefined = false,
+	DisableClearable extends boolean | undefined = false,
+	FreeSolo extends boolean | undefined = false,
+	ChipComponent extends React.ElementType = ChipTypeMap['defaultComponent'],
+>(
+	props: VirtualizedAutocompleteBaseProps<
+		Value,
+		Multiple,
+		DisableClearable,
+		FreeSolo,
+		ChipComponent
+	> & { ref?: React.Ref<HTMLDivElement> },
+) => React.JSX.Element;

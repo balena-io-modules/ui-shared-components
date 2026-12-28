@@ -5,7 +5,7 @@ import { TabContext, TabList, TabPanel, type TabPanelProps } from '@mui/lab';
 export interface TabsProps {
 	tabs: Array<{
 		label: string;
-		render: JSX.Element;
+		render: React.JSX.Element;
 		tabProps?: Omit<TabProps, 'value'>;
 		tabPanelProps?: Omit<TabPanelProps, 'value'>;
 	}>;
@@ -15,7 +15,7 @@ export interface TabsProps {
 	currentTab?: string;
 	onTabChange?: (newTab: number) => void;
 	setTab?: (newTab: string) => void;
-	leftElement?: JSX.Element;
+	leftElement?: React.JSX.Element;
 }
 
 export const Tabs = ({

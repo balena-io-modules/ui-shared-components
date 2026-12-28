@@ -17,8 +17,12 @@ export const AnimatedText = ({
 }: AnimatedTextProps) => {
 	const [wordIndex, setWordIndex] = useState(0);
 	const [showSlide, setShowSlide] = useState(true);
-	const indexIntervalRef = useRef<any>();
-	const slideIntervalRef = useRef<any>();
+	const indexIntervalRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+		undefined,
+	);
+	const slideIntervalRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+		undefined,
+	);
 
 	useEffect(() => {
 		const setupTimeouts = () => {
