@@ -1,5 +1,3 @@
-import { Helmet } from 'react-helmet';
-
 export interface CustomHelmetProps {
 	title?: string;
 	description?: string;
@@ -7,8 +5,10 @@ export interface CustomHelmetProps {
 }
 
 /**
- * This is just a customization of [react-helmet](https://www.npmjs.com/package/react-helmet) to allow passing
- * metadata using an object instead of manually writing all the HTML.
+ * Sets the document title and meta tags from an object instead of manually writing all the HTML.
+ * Relies on React 19 hoisting `<title>` and `<meta>` elements into `<head>`
+ * (https://react.dev/reference/react-dom/components/title).
+ * Unlike react-helmet, nested instances are not merged: render one per page.
  */
 export const CustomHelmet = ({
 	title,
@@ -16,7 +16,7 @@ export const CustomHelmet = ({
 	properties,
 }: CustomHelmetProps) => {
 	return (
-		<Helmet>
+		<>
 			{title && <title>{title}</title>}
 			{description && <meta name="description" content={description} />}
 			{properties &&
@@ -27,6 +27,6 @@ export const CustomHelmet = ({
 						content={propertyValue}
 					/>
 				))}
-		</Helmet>
+		</>
 	);
 };
