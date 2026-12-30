@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { SxProps, Theme } from '@mui/material';
-import { Box, styled, useThemeProps } from '@mui/material';
+import { styled, useThemeProps } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { Severity } from '../../theme';
 import { severityIcons } from '../../theme';
@@ -14,7 +14,7 @@ export interface CalloutProps {
 	sx?: SxProps<Theme>;
 	size?: 'sm' | 'lg';
 }
-const CalloutRoot = styled(Box, {
+const CalloutRoot = styled('div', {
 	name: 'Callout',
 	slot: 'root',
 })<{ ownerState: CalloutProps }>(({ theme, ownerState }) => ({

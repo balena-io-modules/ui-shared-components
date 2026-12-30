@@ -2,7 +2,7 @@ import React from 'react';
 
 export const useClickOutsideOrEsc = <T extends HTMLElement>(
 	handler: () => void,
-): React.RefObject<T> => {
+): React.RefObject<T | null> => {
 	const domNodeRef = React.useRef<T>(null);
 
 	React.useEffect(() => {

@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { pick } from 'es-toolkit';
 import { findInObject } from './utils';
 import type { ResourceTagModelService } from '../TagManagementDialog/tag-management-service';

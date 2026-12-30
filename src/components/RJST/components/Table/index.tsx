@@ -74,7 +74,7 @@ export const Table = <T extends object>({
 	onColumnPreferencesChange,
 }: TableProps<T>) => {
 	const { state: analytics } = useAnalyticsContext();
-	const lastSelectedRef = React.useRef<T>();
+	const lastSelectedRef = React.useRef<T | undefined>(undefined);
 
 	const totalItems = pagination?.totalItems ?? data.length;
 

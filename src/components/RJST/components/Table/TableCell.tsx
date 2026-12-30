@@ -53,4 +53,4 @@ function TableCellComponent<T extends object>({
 
 export const TableCell = React.memo(TableCellComponent) as <T extends object>(
 	props: TableCellProps<T>,
-) => JSX.Element;
+) => React.JSX.Element;

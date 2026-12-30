@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import type { DialogProps } from '@mui/material';
 import { Dialog, IconButton, DialogTitle } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
